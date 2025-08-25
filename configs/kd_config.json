@@ -1,0 +1,127 @@
+{
+  "deepspeed_config": {
+    "train_batch_size": 2048,
+    "train_micro_batch_size_per_gpu": 2,
+    "gradient_accumulation_steps": 64,
+    "steps_per_print": 10,
+    "wall_clock_breakdown": true,
+    "fp16": {
+      "enabled": true,
+      "loss_scale": 0,
+      "loss_scale_window": 1000,
+      "initial_scale_power": 16,
+      "hysteresis": 2,
+      "min_loss_scale": 1
+    },
+    "bf16": {
+      "enabled": false
+    },
+    "zero_optimization": {
+      "stage": 3,
+      "offload_optimizer": {
+        "device": "cpu",
+        "pin_memory": true
+      },
+      "offload_param": {
+        "device": "cpu",
+        "pin_memory": true
+      },
+      "overlap_comm": true,
+      "contiguous_gradients": true,
+      "sub_group_size": 1e9,
+      "reduce_bucket_size": 5e8,
+      "stage3_prefetch_bucket_size": 5e8,
+      "stage3_param_persistence_threshold": 1e6,
+      "stage3_max_live_parameters": 1e9,
+      "stage3_max_reuse_distance": 1e9,
+      "stage3_gather_16bit_weights_on_model_save": true,
+      "round_robin_gradients": true
+    },
+    "moe": {
+      "enabled": true,
+      "ep_size": 8,
+      "moe_expert_parallel_size": 8,
+      "top_k": 2,
+      "min_capacity": 0,
+      "noisy_gate_policy": "RSample",
+      "moe_normalizer": 1.0,
+      "moe_token_dropping": false
+    },
+    "gradient_clipping": 1.0,
+    "optimizer": {
+      "type": "AdamW",
+      "params": {
+        "lr": 2e-5,
+        "betas": [
+          0.9,
+          0.95
+        ],
+        "eps": 1e-8,
+        "weight_decay": 0.1
+      }
+    },
+    "scheduler": {
+      "type": "WarmupDecayLR",
+      "params": {
+        "total_num_steps": 100000,
+        "warmup_min_lr": 0,
+        "warmup_max_lr": 2e-5,
+        "warmup_num_steps": 2000,
+        "warmup_type": "linear"
+      }
+    },
+    "activation_checkpointing": {
+      "partition_activations": true,
+      "cpu_checkpointing": false,
+      "contiguous_memory_optimization": false,
+      "number_checkpoints": 4,
+      "synchronize_checkpoint_boundary": false,
+      "profile": false
+    },
+    "flops_profiler": {
+      "enabled": false,
+      "profile_step": 1,
+      "module_depth": -1,
+      "top_modules": 1,
+      "detailed": true,
+      "output_file": null
+    },
+    "communication_data_type": "fp16",
+    "comms_logger": {
+      "enabled": false,
+      "verbose": false,
+      "prof_all": false,
+      "debug": false
+    },
+    "checkpoint": {
+      "tag_validation": "ignore",
+      "load_universal": true,
+      "use_node_local_storage": false,
+      "parallel_write": {
+        "pipeline_stage": true
+      }
+    },
+    "data_efficiency": {
+      "enabled": true,
+      "seed": 42,
+      "data_sampling": {
+        "enabled": true,
+        "num_epochs": 10000,
+        "num_workers": 0
+      },
+      "data_routing": {
+        "enabled": true,
+        "random_ltd": {
+          "enabled": true,
+          "layer_token_lr_schedule": {
+            "enabled": true,
+            "warmup_steps": 2000,
+            "total_steps": 100000,
+            "initial_value": 1.0,
+            "final_value": 0.5
+          }
+        }
+      }
+    }
+  }
+}
