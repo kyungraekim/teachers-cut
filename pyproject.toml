@@ -1,0 +1,9 @@
+[project]
+name = "teachers-cut"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+dependencies = [
+    "deepspeed>=0.17.5",
+    "transformers[torch]>=4.55.4",
+]
